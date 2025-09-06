@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ToolsFactory</title>
+  <style>
+      body {
+          font-family: sans-serif;
+          padding: 2em;
+      }
+
+      #status {
+          margin-top: 1em;
+          font-style: italic;
+      }
+
+      #results {
+          margin-top: 1em;
+          padding: 1em;
+          border: 1px solid #ccc;
+      }
+
+      progress {
+          width: 100%;
+      }
+  </style>
+</head>
+<body>
+<h1>Analyseur de fichier en arrière-plan</h1>
+
+<input type="file" id="fileInput">
+
+<div id="status">En attente d'un fichier...</div>
+<progress id="progressBar" value="0" max="100" style="display: none;"></progress>
+
+<h2>Résultats :</h2>
+<pre id="results">Aucun résultat pour le moment.</pre>
+<div id="json-viewer-container" style="border-radius: 5px;"></div>
+
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
