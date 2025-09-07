@@ -41,33 +41,37 @@ export interface SaveGrid {
 
 export interface SaveLevel {
   name: string;
-  objects: (SaveActor | SaveComponent)[];
-  collectables: ObjectReference[];
-  saveCustomVersion?: number;
+  extraLevelNames?: string[];
+  objects: (Partial<SaveActor> | Partial<SaveComponent>)[];
+  collectables?: ObjectReference[];
+  saveVersion?: number;
   destroyedActorsMap?: Record<string, ObjectReference[]>;
+  secondExtraLevelNames?: string[];
+  secondCollectables?: ObjectReference[];
 }
 
-export interface vec3 {
+export interface Vec3 {
   x: number;
   y: number;
   z: number;
 }
 
-export interface vec4 extends vec3 {
+export interface Vec4 extends Vec3 {
   w: number;
 }
 
 export interface Transform {
-  rotation: vec4;
-  translation: vec3;
-  scale: vec3;
-};
+  rotation: Vec4;
+  translation: Vec3;
+  scale: Vec3;
+}
 
 export interface SaveEntity {
   type: string;
   rootObject: string;
   instanceName: string;
   flags?: number;
+  saveVersion: number;
 }
 
 export interface SaveActor extends Transform, SaveEntity {
@@ -93,59 +97,90 @@ export interface ObjectReference {
 export interface SoftObjectReference {
   instanceName: string;
   pathName: string;
-  unknown: number;
-};
+  unknown: string;
+}
+
+export const PropertyType = {
+  Array: 'ArrayProperty',
+  Bool: 'BoolProperty',
+  Byte: 'ByteProperty',
+  Enum: 'EnumProperty',
+  Double: 'DoubleProperty',
+  Float: 'FloatProperty',
+  Int: 'IntProperty',
+  Int64: 'Int64Property',
+  Int8: 'Int8Property',
+  Map: 'MapProperty',
+  Name: 'NameProperty',
+  Object: 'ObjectProperty',
+  SoftObject: 'SoftObjectProperty',
+  Str: 'StrProperty',
+  Struct: 'StructProperty',
+  Text: 'TextProperty',
+  Uint32: 'Uint32Property',
+  Uint64: 'Uint64Property',
+  Uint8: 'Uint8Property',
+} as const;
 
 export interface Property {
-  type: string;
+  type: typeof PropertyType[keyof typeof PropertyType];
+}
+
+export interface ArrayProperty extends Property {
+  type: typeof PropertyType.Array;
+  arrayType: string;
+  value: (number | string | ObjectReference | SoftObjectReference | StructProperty)[];
 }
 
 export interface BoolProperty extends Property {
-  type: 'BoolProperty';
+  type: typeof PropertyType.Bool;
   value: boolean;
 }
 
 export interface ByteProperty extends Property {
-  type: 'ByteProperty';
+  type: typeof PropertyType.Byte;
   value: string | number;
 }
 
 export interface EnumProperty extends Property {
-  type: 'EnumProperty';
+  type: typeof PropertyType.Enum;
   value: string;
   name: string;
 }
 
 export interface DoubleProperty extends Property {
-  type: 'DoubleProperty';
+  type: typeof PropertyType.Double;
   value: number;
 }
 
 export interface FloatProperty extends Property {
-  type: 'FloatProperty';
+  type: typeof PropertyType.Float;
   value: number;
 }
 
 export interface IntProperty extends Property {
-  type: 'Int32Property';
+  type: typeof PropertyType.Int;
   value: number;
 }
 
 export interface Int64Property extends Property {
-  type: 'Int64Property';
+  type: typeof PropertyType.Int64;
   value: number;
 }
 
 export interface Int8Property extends Property {
-  type: 'Int8Property';
+  type: typeof PropertyType.Int8;
   value: number;
 }
 
-export type MapPropertyKeyType = Pick<ObjectProperty, 'value'> | Pick<IntProperty, 'value'> | Pick<StructProperty, 'value'>;
+export type MapPropertyKeyType =
+  Pick<ObjectProperty, 'value'>
+  | Pick<IntProperty, 'value'>
+  | Pick<StructProperty, 'value'>;
 export type MapPropertyValueType = ByteProperty | IntProperty | Int64Property | StructProperty;
 
 export interface MapProperty extends Property {
-  type: 'MapProperty';
+  type: typeof PropertyType.Map;
   keyType: string;
   valueType: string;
   modeType: number;
@@ -155,41 +190,46 @@ export interface MapProperty extends Property {
   values: [key: MapPropertyKeyType, value: MapPropertyValueType][];
 }
 
+export interface NameProperty extends Property {
+  type: typeof PropertyType.Name;
+  value: string;
+}
+
 export interface ObjectProperty extends Property {
-  type: 'ObjectProperty';
+  type: typeof PropertyType.Object;
   value: ObjectReference;
 }
 
 export interface SoftObjectProperty extends Property {
-  type: 'SoftObjectProperty';
+  type: typeof PropertyType.SoftObject;
   value: SoftObjectReference;
 }
 
 export interface StrProperty extends Property {
-  type: 'StrProperty';
+  type: typeof PropertyType.Str;
   value: string;
 }
 
 export interface BasicMultipleStructPropertyValue {
   values: any;
-};
+}
 
 export interface BasicStructPropertyValue {
   value: any;
-};
+}
 
 export interface BoxStructPropertyValue {
-  min: vec3;
-  max: vec3;
+  min: Vec3;
+  max: Vec3;
   isValid: boolean;
-};
+}
 
 export interface RailroadTrackPositionStructPropertyValue {
   root: string;
   instanceName: string;
   offset: number;
   forward: number;
-};
+}
 
 export interface FGDynamicStruct {
   hasValidStruct: boolean;
@@ -225,23 +265,29 @@ export interface DynamicStructPropertyValue {
   properties: PropertiesMap;
 }
 
-export type StructPropertyValueType = BasicMultipleStructPropertyValue | BasicStructPropertyValue | BoxStructPropertyValue
-                                      | RailroadTrackPositionStructPropertyValue |
-                                      InventoryItemStructPropertyValue | FICFrameRangeStructPropertyValue | ClientIdentityInfo
-                                      | DynamicStructPropertyValue | Color | vec3 | vec4 | string;
+export type StructPropertyValueType =
+  BasicMultipleStructPropertyValue
+  | BasicStructPropertyValue
+  | BoxStructPropertyValue
+  | RailroadTrackPositionStructPropertyValue
+  | InventoryItemStructPropertyValue
+  | FICFrameRangeStructPropertyValue
+  | ClientIdentityInfo
+  | DynamicStructPropertyValue
+  | Color
+  | Vec3
+  | Vec4
+  | PropertiesMap
+  | string;
 
 export interface StructProperty extends Property {
-  type: 'StructProperty';
+  type: typeof PropertyType.Struct;
   subtype: string;
   value: StructPropertyValueType;
-  unk1?: number;
-  unk2?: number;
-  unk3?: number;
-  unk4?: number;
 }
 
 export interface TextProperty extends Property {
-  type: 'TextProperty';
+  type: typeof PropertyType.Text;
   flags: number;
   historyType: number;
 
@@ -269,16 +315,16 @@ export interface TextPropertyArgument {
 }
 
 export interface Uint32Property extends Property {
-  type: 'Uint32Property';
+  type: typeof PropertyType.Uint32;
   value: number;
 }
 
 export interface Uint64Property extends Property {
-  type: 'Uint64Property';
-  value: string;
+  type: typeof PropertyType.Uint64;
+  value: number;
 }
 
 export interface Uint8Property extends Property {
-  type: 'Uint8Property';
+  type: typeof PropertyType.Uint8;
   value: number;
 }
